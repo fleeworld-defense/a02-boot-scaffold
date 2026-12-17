@@ -17,7 +17,8 @@ import java.time.LocalDateTime;
  * </p>
  * <p>
  * 本类基于 MyBatis-Plus 注解实现审计字段自动填充、逻辑删除与乐观锁，
- * 业务实体继承本类即可获得统一的通用字段。
+ * 业务实体继承本类后，建表时需给 is_deleted 和 version 设置非空初值。
+ * 使用数据库默认值时，更新前请先读回带版本号的实体。
  * </p>
  */
 @Data
