@@ -83,6 +83,27 @@ Swagger：<http://localhost:8083/swagger-ui.html>
 mvn -B -ntp clean verify
 ```
 
+## 用 BaseEntity 建第一张表
+
+引入 MyBatis-Plus starter 后，可从[笔记表建表示例](a02-framework/a02-spring-boot-starter-mybatis-plus/src/test/resources/base-entity.sql)开始。
+示例用 `id` 作主键，业务字段为 `title`，其余六列对应 `BaseEntity`。默认填充器负责写入四个审计字段。
+如果插入时不指定删除标记和版本号，请给这两列设置非空默认值。
+
+| 列 | 示例定义 | 默认值的作用 |
+| --- | --- | --- |
+| `is_deleted` | `INT NOT NULL DEFAULT 0` | 查询只匹配未删除的行。若存入 NULL，刚插入的记录也查不到。 |
+| `version` | `INT NOT NULL DEFAULT 0` | 首次读取即可拿到版本号。若实体的版本为 null，更新时不会校验旧版本。 |
+
+数据库默认值不一定回写到传入 `insert` 的对象。先用 `selectById` 读取，编辑时保留当时的版本号，
+保存时检查 `updateById` 的返回值。若为 0，记录可能已被修改或删除，应提示重新加载，避免直接覆盖。
+已有表请先核对历史空值及业务含义，示例只用于新建表。
+
+可在仓库根目录运行以下测试。测试用独立的 H2 内存库执行上面的 SQL，验证插入、两个读者先后保存和逻辑删除。
+
+```bash
+mvn -B -ntp -pl :a02-spring-boot-starter-mybatis-plus -am -Dtest=BaseEntityMappingTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
 ## 批量参数校验
 
 在请求 DTO 中，可把 core 提供的校验注解放到集合元素、Map 键或值上。例如：
