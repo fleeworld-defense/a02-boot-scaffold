@@ -104,24 +104,6 @@ mvn -B -ntp clean verify
 mvn -B -ntp -pl :a02-spring-boot-starter-mybatis-plus -am -Dtest=BaseEntityMappingTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-## 批量参数校验
-
-在请求 DTO 中，可把 core 提供的校验注解放到集合元素、Map 键或值上。例如：
-
-```java
-class BatchRequest {
-    @NotEmpty
-    List<@NotBlank @Mobile String> mobiles;
-
-    Map<String, @Flag({"0", "1"}) Integer> flags;
-}
-```
-
-这里的 `@Mobile`、`@Flag` 来自 `com.a02.boot.framework.core.validation`。
-在控制器中用 `@Valid @RequestBody BatchRequest request` 触发校验。
-`@NotEmpty` 要求列表非空，`@NotBlank` 要求每项非空白，`@Mobile` 检查每一项的格式。
-校验失败时，Jakarta Validation 的违规路径中包含对应的列表下标或 Map 键。
-
 ## License
 
 [MIT](LICENSE) © 2026 a02-boot contributors
