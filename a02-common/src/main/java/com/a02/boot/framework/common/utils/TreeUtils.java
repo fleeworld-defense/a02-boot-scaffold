@@ -63,10 +63,11 @@ public final class TreeUtils {
         }
 
         List<T> nodeList = new ArrayList<>(nodes);
+        // 按快照顺序保留 ID，挂接时识别自引用，无需再次调用 idGetter。
+        List<K> nodeIds = new ArrayList<>(nodeList.size());
         // 直接按父 ID 找到待填充的列表，不需要再以节点对象为键建立第二份索引。
         Map<K, List<T>> childrenById = new HashMap<>(nodeList.size() * 2);
 
-        // 将列表转为Map，key为ID，值为对象。并且初始化对象的子节点
         for (T node : nodeList) {
             K id = idGetter.apply(node);
             if (id == null) {
@@ -77,11 +78,13 @@ public final class TreeUtils {
                 // ID重复
                 throw new IllegalArgumentException("duplicate node id: " + id);
             }
+            nodeIds.add(id);
             childrenSetter.accept(node, children);
         }
 
         List<T> roots = new ArrayList<>();
-        for (T node : nodeList) {
+        for (int i = 0; i < nodeList.size(); i++) {
+            T node = nodeList.get(i);
             K parentId = parentIdGetter.apply(node);
 
             if (Objects.equals(parentId, rootParentId)) {
@@ -89,7 +92,7 @@ public final class TreeUtils {
                 continue;
             }
             List<T> siblings = childrenById.get(parentId);
-            if (siblings != null) {
+            if (siblings != null && !Objects.equals(parentId, nodeIds.get(i))) {
                 siblings.add(node);
             } else if (rootParentId == null) {
                 roots.add(node);

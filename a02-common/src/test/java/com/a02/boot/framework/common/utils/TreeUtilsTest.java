@@ -3,6 +3,7 @@ package com.a02.boot.framework.common.utils;
 import lombok.Setter;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,6 +48,22 @@ public class TreeUtilsTest {
                 nodes, node -> node.id, node -> node.parentId, Node::setChildren));
     }
 
+
+    @Test
+    void selfParentUsesTheIdReadDuringIndexing() {
+        Node root = new Node(1000, 1000);
+        Node child = new Node(1001, 1000);
+        List<Node> reads = new ArrayList<>();
+
+        List<Node> roots = TreeUtils.buildTree(List.of(child, root), node -> {
+            reads.add(node);
+            return node.id;
+        }, node -> node.parentId, Node::setChildren);
+
+        assertEquals(List.of(child, root), reads);
+        assertEquals(List.of(root), roots);
+        assertEquals(List.of(child), root.children);
+    }
 
     public static class Node {
         public int id;
